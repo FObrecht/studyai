@@ -1,0 +1,176 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyAI – Dein Lernassistent</title>
+<style>
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#0b1020;
+  color:white;
+}
+header {
+  padding:25px;
+  text-align:center;
+  background:#151d35;
+}
+header h1 { color:#8b9cff; margin:0; }
+header p { color:#aab4d0; }
+main { max-width:850px; margin:30px auto; padding:15px; }
+.tabs {
+  display:flex; gap:10px; flex-wrap:wrap;
+}
+button {
+  border:0; border-radius:10px;
+  padding:13px 17px; cursor:pointer;
+  background:#293454; color:white;
+  font-weight:bold;
+}
+button.active, button:hover {
+  background:#647cff;
+}
+.panel {
+  background:#151d35;
+  padding:25px;
+  margin-top:18px;
+  border-radius:16px;
+}
+textarea {
+  width:100%; min-height:150px;
+  padding:15px; border-radius:10px;
+  border:1px solid #39486c;
+  background:#0b1020; color:white;
+  font-size:16px; resize:vertical;
+}
+.action { background:#647cff; margin-top:12px; }
+#result {
+  white-space:pre-wrap;
+  line-height:1.7;
+  margin-top:20px;
+  background:#202b49;
+  padding:18px;
+  border-radius:10px;
+}
+.hidden { display:none; }
+footer {
+  text-align:center; padding:25px;
+  color:#8994b3;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>✨ StudyAI</h1>
+  <p>Dein persönlicher Lernassistent</p>
+</header>
+
+<main>
+  <div class="tabs">
+    <button class="active" onclick="showTab('explain',this)">
+      📚 Erklären
+    </button>
+    <button onclick="showTab('notes',this)">
+      📝 Lernzettel
+    </button>
+    <button onclick="showTab('quiz',this)">
+      🧠 Quiz
+    </button>
+  </div>
+
+  <section class="panel" id="explain">
+    <h2>📚 Hausaufgaben erklären</h2>
+    <p>Gib ein Thema oder eine Frage ein:</p>
+    <textarea id="question" placeholder="Zum Beispiel: Wie funktioniert die Photosynthese?"></textarea>
+    <button class="action" onclick="explain()">Erklären</button>
+  </section>
+
+  <section class="panel hidden" id="notes">
+    <h2>📝 Lernzettel erstellen</h2>
+    <p>Füge deinen Unterrichtstext ein:</p>
+    <textarea id="noteText" placeholder="Füge hier deinen Text ein..."></textarea>
+    <button class="action" onclick="makeNotes()">Lernzettel erstellen</button>
+  </section>
+
+  <section class="panel hidden" id="quiz">
+    <h2>🧠 Quiz erstellen</h2>
+    <p>Füge einen Text ein, aus dem du lernen möchtest:</p>
+    <textarea id="quizText" placeholder="Füge deinen Lernstoff ein..."></textarea>
+    <button class="action" onclick="makeQuiz()">Quiz erstellen</button>
+  </section>
+
+  <div id="result" class="hidden" aria-live="polite"></div>
+</main>
+
+<footer>
+  StudyAI © 2026 – Lernen leicht gemacht
+</footer>
+
+<script>
+function showTab(id,button) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+  button.classList.add('active');
+  document.getElementById('result').classList.add('hidden');
+}
+
+function output(text) {
+  const result = document.getElementById('result');
+  result.textContent = text;
+  result.classList.remove('hidden');
+}
+
+function explain() {
+  const q = document.getElementById('question').value.trim();
+  if (!q) return alert('Bitte gib eine Frage ein!');
+
+  output(
+    '📚 DEIN LERNTHEMA\n\n' +
+    q +
+    '\n\n1. Was bedeutet das?\nVersuche zuerst, das Thema in eigenen Worten zu beschreiben.\n\n' +
+    '2. Was solltest du verstehen?\nAchte auf die wichtigsten Begriffe und Zusammenhänge.\n\n' +
+    '3. Übe es!\nFinde ein Beispiel und erkläre es Schritt für Schritt.\n\n' +
+    'Hinweis: Dies ist eine Lernvorlage, noch keine echte KI-Antwort.'
+  );
+}
+
+function makeNotes() {
+  const text = document.getElementById('noteText').value.trim();
+  if (!text) return alert('Bitte füge einen Text ein!');
+
+  const sentences = text.match(/[^.!?]+[.!?]*/g) || [text];
+  output(
+    '📝 DEIN LERNZETTEL\n\n' +
+    'THEMA: Lernstoff\n\n' +
+    sentences.map(s => '• ' + s.trim()).join('\n') +
+    '\n\nTIPP: Markiere die wichtigsten Begriffe und lerne sie.'
+  );
+}
+
+function makeQuiz() {
+  const text = document.getElementById('quizText').value.trim();
+  if (!text) return alert('Bitte füge einen Text ein!');
+
+  const sentences = (text.match(/[^.!?]+[.!?]*/g) || [text])
+    .map(s => s.trim())
+    .filter(s => s.length > 15);
+
+  const questions = sentences.slice(0,5);
+
+  output(
+    '🧠 DEIN QUIZ\n\n' +
+    questions.map((s,i) =>
+      (i+1) + '. Erkläre mit eigenen Worten:\n' + s
+    ).join('\n\n') +
+    '\n\nVergleiche deine Antworten anschließend mit deinem Lerntext!'
+  );
+}
+</script>
+
+</body>
+</html>
